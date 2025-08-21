@@ -11,6 +11,7 @@ def main():
 
     # Collect input
     args = sys.argv[1:]
+    verbose = args.pop() == "--verbose"
 
     # Validate input
     if not args:
@@ -24,19 +25,27 @@ def main():
     # Create prompt
     prompt = " ".join(args)
 
+    generate_content(client, prompt, verbose)
+
+
+def generate_content(client, prompt, verbose):
+    if verbose:
+        print(f'User prompt: {prompt}')
+
     # Create a list of messages
     messages = [types.Content(role="user", parts=[types.Part(text=prompt)])]
-
-def generate_content(client, messages):
+    
     # Send request
-    response = client.models.generate_content(
-        model='gemini-2.0-flash-001', 
-        contents=messages,
-    )
+    for message in messages:
+        response = client.models.generate_content(
+            model='gemini-2.0-flash-001',
+            contents=message,
+        )
 
-    # Process response and generate output
-    print(response.text)
-    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}\nResponse tokens: {response.usage_metadata.candidates_token_count}")
+        # Process response and generate output
+        if verbose:
+            print(response.text)
+            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}\nResponse tokens: {response.usage_metadata.candidates_token_count}")
 
 
 if __name__ == "__main__":
