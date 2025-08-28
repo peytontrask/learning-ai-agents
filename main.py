@@ -3,7 +3,7 @@ import os
 from google import genai
 from google.genai import types
 from dotenv import load_dotenv
-from functions.get_files_info import schema_get_files_info
+from agent_functions import available_functions
 
 
 def main():
@@ -43,14 +43,12 @@ def generate_content(client, messages, verbose):
         When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
 
         - List files and directories
+        - Read file contents
+        - Execute Python files with optional arguments
+        - Write or overwrite files
 
         All paths you provide should be relative to the working directory. You do not need to specify the working directory in your function calls as it is automatically injected for security reasons.
         """
-    available_functions = types.Tool(
-        function_declarations=[
-            schema_get_files_info,
-        ]
-    )
 
     response = client.models.generate_content(
         model="gemini-2.0-flash-001",
